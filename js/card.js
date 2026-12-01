@@ -3,8 +3,9 @@ import { fitText, wrapText } from "./text.js";
 import { formatLongDate } from "./dates.js";
 
 const CARD_SIZES = {
-  square: { width: 1080, height: 1080, titleLines: 3 },
-  story: { width: 1080, height: 1920, titleLines: 4 },
+  square: { width: 1080, height: 1080, titleLines: 3, storyLines: 0 },
+  // The tall card has room for the start of the APOD explanation, the "story" behind the photo.
+  story: { width: 1080, height: 1920, titleLines: 4, storyLines: 7 },
 };
 
 const COLORS = { bg: "#0B1026", text: "#F4F1E8", muted: "rgba(244, 241, 232, 0.72)", accent: "#F2C14E" };
@@ -66,7 +67,7 @@ function drawStarfield(ctx, width, height) {
 
 /** Draws the full card. `image` may be null. */
 export function drawCard(canvas, { entry, image, format = "square" }) {
-  const { width, height, titleLines } = CARD_SIZES[format];
+  const { width, height, titleLines, storyLines } = CARD_SIZES[format];
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d");
@@ -93,10 +94,15 @@ export function drawCard(canvas, { entry, image, format = "square" }) {
   const creditFont = `400 28px ${BODY_FONT}`;
   const creditLines = wrapText(entry.credit, maxWidth, measureWith(creditFont)).slice(0, 2);
   const titleLineHeight = title.size * 1.12;
+  const storyFont = `400 32px ${BODY_FONT}`;
+  const story = storyLines
+    ? fitText(entry.explanation, { maxWidth, maxLines: storyLines, maxSize: 32, minSize: 32, measureAt: () => measureWith(storyFont) }).lines
+    : [];
 
   const footerY = height - 64;
   const creditTop = footerY - 72 - creditLines.length * 38;
-  const titleTop = creditTop - 28 - title.lines.length * titleLineHeight;
+  const storyTop = creditTop - (story.length ? 40 + story.length * 46 : 0);
+  const titleTop = storyTop - 28 - title.lines.length * titleLineHeight;
   const dateY = titleTop - 28;
   const eyebrowY = dateY - 72;
 
@@ -122,6 +128,9 @@ export function drawCard(canvas, { entry, image, format = "square" }) {
 
   ctx.font = `600 ${title.size}px ${DISPLAY_FONT}`;
   title.lines.forEach((line, i) => ctx.fillText(line, PADDING, titleTop + title.size + i * titleLineHeight));
+
+  ctx.font = storyFont;
+  story.forEach((line, i) => ctx.fillText(line, PADDING, storyTop + 32 + i * 46));
 
   ctx.fillStyle = COLORS.muted;
   ctx.font = creditFont;
