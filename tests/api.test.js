@@ -183,10 +183,10 @@ describe("fetchApod", () => {
     const storage = memoryStorage();
     const entry = await fetchApod("2024-07-04", options(fetchFn, storage));
     expect(entry.title).toBe("A Beautiful Trifid");
-    expect(fetchFn).toHaveBeenCalledTimes(1);
+    const callsBefore = fetchFn.mock.calls.length;
 
     await fetchApod("2024-07-04", options(fetchFn, storage));
-    expect(fetchFn).toHaveBeenCalledTimes(1);
+    expect(fetchFn).toHaveBeenCalledTimes(callsBefore);
   });
 
   it("falls back to the mirror when NASA returns its logo placeholder", async () => {
@@ -220,10 +220,24 @@ describe("fetchApod", () => {
     await expect(fetchApod("2024-07-04", options(fetchFn))).rejects.toMatchObject({ code: "unavailable" });
   });
 
-  it("does not ask the mirror about dates NASA rejects", async () => {
-    const fetchFn = vi.fn().mockResolvedValue(jsonResponse({ msg: "Date must be between..." }, 400));
+  it("trusts NASA over the mirror for dates NASA rejects", async () => {
+    const fetchFn = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ msg: "Date must be between..." }, 400))
+      .mockResolvedValueOnce(jsonResponse(OLD_STYLE_IMAGE));
     await expect(fetchApod("2030-01-01", options(fetchFn))).rejects.toMatchObject({ code: "invalid-date" });
-    expect(fetchFn).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks NASA and the mirror at the same time", async () => {
+    let resolveNasa;
+    const fetchFn = vi
+      .fn()
+      .mockReturnValueOnce(new Promise((resolve) => (resolveNasa = resolve)))
+      .mockResolvedValueOnce(jsonResponse(OLD_STYLE_IMAGE));
+    const pending = fetchApod("2024-07-04", options(fetchFn));
+    expect(fetchFn).toHaveBeenCalledTimes(2);
+    resolveNasa(jsonResponse(PLACEHOLDER));
+    expect((await pending).title).toBe("A Beautiful Trifid");
   });
 
   it("maps a 404 to not-published", async () => {

@@ -26,12 +26,27 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Data and images come from these hosts; connecting early shortens the wait for the result. -->
+    <link rel="preconnect" href="https://api.nasa.gov" crossorigin />
+    <link rel="preconnect" href="https://apod.ellanan.com" crossorigin />
+    <link rel="preconnect" href="https://assets.science.nasa.gov" />
+    <!-- Kept render-blocking on purpose: loading it async made text reflow when the fonts arrived (CLS 0.18). -->
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
     />
     <link rel="stylesheet" href="css/styles.css" />
+    <!-- A shared ?date= link will show a result: reserve its space before first paint so the footer doesn't jump. -->
+    <script>
+      if (new URLSearchParams(location.search).has("date")) document.documentElement.classList.add("has-date");
+    </script>
     <script type="module" src="js/main.js"></script>
+    <!-- Fetch the whole module graph at once instead of discovering it import by import. -->
+    <link rel="modulepreload" href="js/dates.js" />
+    <link rel="modulepreload" href="js/api.js" />
+    <link rel="modulepreload" href="js/card.js" />
+    <link rel="modulepreload" href="js/text.js" />
+    <link rel="modulepreload" href="js/stars.js" />
   </head>
   <body>
     <canvas class="sky" aria-hidden="true"></canvas>

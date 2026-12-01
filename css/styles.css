@@ -247,6 +247,10 @@ img {
   gap: var(--space-6);
 }
 
+.has-date .content {
+  min-height: 100vh;
+}
+
 /* Status: loading, notices and errors */
 .status:empty {
   display: none;

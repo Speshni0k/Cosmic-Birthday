@@ -76,11 +76,12 @@ function link(label, href) {
   return el;
 }
 
-function showStatus(message, { error = false, actions = [] } = {}) {
+/** `screenReaderOnly` announces without showing a box, so the layout doesn't jump when it goes away. */
+function showStatus(message, { error = false, actions = [], screenReaderOnly = false } = {}) {
   const text = document.createElement("p");
   text.className = "status__message";
   text.textContent = message;
-  els.status.className = error ? "status status--error" : "status";
+  els.status.className = `status${error ? " status--error" : ""}${screenReaderOnly ? " visually-hidden" : ""}`;
   els.status.replaceChildren(text, ...actions);
 }
 
@@ -136,12 +137,19 @@ function imageWithFallback(sources, alt, onAllFailed) {
   img.alt = alt;
   img.decoding = "async";
   img.fetchPriority = "high";
+  // NASA's resizer takes ?w=, so phones can get a smaller copy than desktops.
+  const setSource = (src) => {
+    const resizable = /\?w=\d+$/.test(src);
+    img.srcset = resizable ? [800, 1200, 1600].map((w) => `${src.replace(/\d+$/, w)} ${w}w`).join(", ") : "";
+    img.sizes = resizable ? "(min-width: 900px) 55vw, 100vw" : "";
+    img.src = src;
+  };
   img.addEventListener("error", () => {
     index += 1;
-    if (index < sources.length) img.src = sources[index];
+    if (index < sources.length) setSource(sources[index]);
     else onAllFailed();
   });
-  img.src = sources[0];
+  setSource(sources[0]);
   return img;
 }
 
@@ -227,7 +235,9 @@ async function loadDate(date, notice = null) {
   const id = ++lookupId;
   els.cardPanel.hidden = true;
   showSkeleton();
-  showStatus(notice ?? `Looking up ${formatLongDate(date)}…`);
+  // The skeleton is the visible loading state; the text is for screen readers.
+  if (notice) showStatus(notice);
+  else showStatus(`Looking up ${formatLongDate(date)}…`, { screenReaderOnly: true });
   setBusy(true);
 
   try {
