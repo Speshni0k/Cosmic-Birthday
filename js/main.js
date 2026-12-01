@@ -182,9 +182,7 @@ function renderMedia(entry) {
 function funFact(date) {
   const days = daysBetween(date, today());
   if (days <= 0) return `That's today, a ${weekdayName(date)}.`;
-  const years = days / 365.25;
-  const yearsText = years >= 1 ? `, about ${years.toFixed(1)} years` : "";
-  return `It was a ${weekdayName(date)}: ${days.toLocaleString("en-US")} days ago${yearsText}.`;
+  return `It was a ${weekdayName(date)}: ${days.toLocaleString("en-US")} days ago.`;
 }
 
 function renderEntry(entry) {
@@ -311,7 +309,6 @@ async function renderCard() {
 
 async function openCardPanel() {
   els.cardPanel.hidden = false;
-  els.cardHeading.tabIndex = -1;
   els.cardHeading.focus();
   els.cardPanel.scrollIntoView({ behavior: "smooth", block: "start" });
   await renderCard();

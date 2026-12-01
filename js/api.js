@@ -16,10 +16,7 @@ const APOD_ASSET_PATH = "/science/cds/apod/apod";
 const OLD_IMAGE_PATTERN = /^https?:\/\/apod\.nasa\.gov\/apod\/image\/(?:.*\/)?([^/?#]+)$/;
 const RESIZABLE = /\.(jpe?g|png)$/i;
 const DISPLAY_WIDTH = 1600;
-const MONTHS = [
-  "january", "february", "march", "april", "may", "june",
-  "july", "august", "september", "october", "november", "december",
-];
+const monthName = new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" });
 
 export class ApodError extends Error {
   /** code: "invalid-date" | "not-published" | "rate-limit" | "network" | "unavailable" | "unknown" */
@@ -50,7 +47,7 @@ function migrateImageUrl(url, date) {
   const match = OLD_IMAGE_PATTERN.exec(url ?? "");
   if (!match) return null;
   const file = match[1];
-  const folder = `${APOD_ASSET_PATH}/${date.slice(0, 4)}/${MONTHS[Number(date.slice(5, 7)) - 1]}/${file}`;
+  const folder = `${APOD_ASSET_PATH}/${date.slice(0, 4)}/${monthName.format(new Date(date)).toLowerCase()}/${file}`;
   const full = `${ASSET_HOST}/content/dam${folder}`;
   // NASA's resizer serves a lighter copy, but it only handles JPEG and PNG.
   const display = RESIZABLE.test(file) ? `${ASSET_HOST}/dynamicimage/assets${folder}?w=${DISPLAY_WIDTH}` : full;
