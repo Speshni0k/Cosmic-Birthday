@@ -292,6 +292,8 @@ async function renderCard() {
 
   const format = selectedFormat();
   drawCard(els.canvas, { entry, image: cardImage.image, format });
+  // Soft fade when switching Square/Story; the CSS reduced-motion rule doesn't cover JS animations.
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) els.canvas.animate([{ opacity: 0.3 }, { opacity: 1 }], 300);
   let blob;
   try {
     blob = await canvasToBlob(els.canvas);
