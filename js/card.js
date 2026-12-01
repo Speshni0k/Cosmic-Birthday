@@ -2,7 +2,7 @@
 import { fitText, wrapText } from "./text.js";
 import { formatLongDate } from "./dates.js";
 
-export const CARD_SIZES = {
+const CARD_SIZES = {
   square: { width: 1080, height: 1080, titleLines: 3 },
   story: { width: 1080, height: 1920, titleLines: 4 },
 };
@@ -32,13 +32,8 @@ export async function loadCardImage(sources) {
 
 /** Makes sure the web fonts are ready, otherwise the first card would use a fallback font. */
 export async function loadCardFonts() {
-  if (!document.fonts) return;
-  await Promise.allSettled([
-    document.fonts.load(`600 80px ${DISPLAY_FONT}`),
-    document.fonts.load(`500 48px ${DISPLAY_FONT}`),
-    document.fonts.load(`600 28px ${BODY_FONT}`),
-    document.fonts.load(`400 28px ${BODY_FONT}`),
-  ]);
+  // Each family is one variable font file, so loading one weight loads them all.
+  await Promise.allSettled([document.fonts.load(`600 80px ${DISPLAY_FONT}`), document.fonts.load(`400 28px ${BODY_FONT}`)]);
 }
 
 /** Draws the image scaled to cover the whole area, cropping the overflow (like CSS object-fit: cover). */
@@ -49,14 +44,9 @@ function drawCover(ctx, image, width, height) {
   ctx.drawImage(image, (width - w) / 2, (height - h) / 2, w, h);
 }
 
-/** Background for cards without a photo. Seeded by the date so the same day always looks the same. */
-function drawStarfield(ctx, width, height, seedText) {
-  let seed = [...seedText].reduce((sum, ch) => sum * 31 + ch.charCodeAt(0), 7) >>> 0;
-  const random = () => {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
-    return seed / 2 ** 32;
-  };
-
+/** Background for cards without a photo. */
+function drawStarfield(ctx, width, height) {
+  const random = Math.random;
   const glow = ctx.createRadialGradient(width * 0.7, height * 0.25, 0, width * 0.7, height * 0.25, width);
   glow.addColorStop(0, "#2B3570");
   glow.addColorStop(0.5, "#141B3B");
@@ -89,7 +79,7 @@ export function drawCard(canvas, { entry, image, format = "square" }) {
   ctx.fillStyle = COLORS.bg;
   ctx.fillRect(0, 0, width, height);
   if (image) drawCover(ctx, image, width, height);
-  else drawStarfield(ctx, width, height, entry.date);
+  else drawStarfield(ctx, width, height);
 
   // Lay out the text block first so we know how tall the dark overlay must be.
   const title = fitText(entry.title, {
@@ -122,9 +112,9 @@ export function drawCard(canvas, { entry, image, format = "square" }) {
 
   ctx.fillStyle = COLORS.accent;
   ctx.font = `600 30px ${BODY_FONT}`;
-  if ("letterSpacing" in ctx) ctx.letterSpacing = "6px";
+  ctx.letterSpacing = "6px"; // browsers without letterSpacing just ignore it
   ctx.fillText("MY COSMIC BIRTHDAY", PADDING, eyebrowY);
-  if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+  ctx.letterSpacing = "0px";
 
   ctx.fillStyle = COLORS.text;
   ctx.font = `500 52px ${DISPLAY_FONT}`;
@@ -139,8 +129,6 @@ export function drawCard(canvas, { entry, image, format = "square" }) {
 
   ctx.font = `500 24px ${BODY_FONT}`;
   ctx.fillText("✦ cosmic-birthday", PADDING, footerY);
-  ctx.textAlign = "right";
-  ctx.fillText("NASA APOD", width - PADDING, footerY);
 }
 
 export function canvasToBlob(canvas) {

@@ -6,7 +6,6 @@
   "type": "module",
   "scripts": {
     "test": "vitest run",
-    "test:watch": "vitest",
     "serve": "serve . -l 3000"
   },
   "license": "MIT",
