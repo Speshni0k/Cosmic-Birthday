@@ -1,0 +1,60 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Run unit tests
+        run: |
+          npm ci
+          npm test
+
+      - name: Assemble the site
+        env:
+          NASA_API_KEY: ${{ secrets.NASA_API_KEY }}
+        run: |
+          mkdir _site
+          cp -r index.html css js assets _site/
+          # The key lives only in the repository secret, never in git history.
+          if [ -n "$NASA_API_KEY" ]; then
+            printf 'export const NASA_API_KEY = "%s";\n' "$NASA_API_KEY" > _site/js/config.js
+          else
+            echo "::warning::NASA_API_KEY secret is not set, the site will use DEMO_KEY"
+            cp js/config.example.js _site/js/config.js
+          fi
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

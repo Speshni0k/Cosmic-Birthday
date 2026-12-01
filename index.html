@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cosmic Birthday: the NASA space photo from your birthday</title>
+    <meta
+      name="description"
+      content="Pick your birthday and see the Astronomy Picture of the Day NASA published on that date. Turn it into a card you can download or share."
+    />
+    <meta name="theme-color" content="#0B1026" />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://speshni0k.github.io/Cosmic-Birthday/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Cosmic Birthday" />
+    <meta property="og:description" content="See the NASA space photo from the day you were born and turn it into a card." />
+    <meta property="og:url" content="https://speshni0k.github.io/Cosmic-Birthday/" />
+    <meta property="og:image" content="https://speshni0k.github.io/Cosmic-Birthday/assets/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Cosmic Birthday" />
+    <meta name="twitter:description" content="See the NASA space photo from the day you were born and turn it into a card." />
+    <meta name="twitter:image" content="https://speshni0k.github.io/Cosmic-Birthday/assets/og-image.png" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body>
+    <canvas class="sky" aria-hidden="true"></canvas>
+
+    <header class="hero">
+      <p class="hero__eyebrow">NASA Astronomy Picture of the Day</p>
+      <h1 class="hero__title">Cosmic Birthday</h1>
+      <p class="hero__lead">Every day since June 16, 1995, NASA has published one picture of the universe. Find the one from your birthday.</p>
+
+      <form class="date-form" id="date-form" novalidate>
+        <label class="date-form__label" for="date-input">Your date</label>
+        <div class="date-form__row">
+          <input class="date-form__input" id="date-input" name="date" type="date" min="1995-06-16" required />
+          <button class="button button--primary" type="submit">Show my cosmic birthday</button>
+        </div>
+        <button class="button button--ghost date-form__random" id="random-button" type="button">Or pick a random day</button>
+      </form>
+    </header>
+
+    <main class="content">
+      <div class="status" id="status" aria-live="polite"></div>
+
+      <article class="result" id="result" hidden aria-labelledby="result-title">
+        <figure class="result__media" id="result-media"></figure>
+        <div class="result__body">
+          <p class="result__date" id="result-date"></p>
+          <h2 class="result__title" id="result-title"></h2>
+          <p class="result__credit" id="result-credit"></p>
+          <p class="result__explanation" id="result-explanation"></p>
+          <p class="result__fact" id="result-fact"></p>
+          <div class="result__actions">
+            <button class="button button--primary" id="create-card" type="button">Create card</button>
+            <a class="result__source" id="result-source" target="_blank" rel="noopener">View on APOD</a>
+          </div>
+        </div>
+      </article>
+
+      <section class="card-panel" id="card-panel" hidden aria-labelledby="card-heading">
+        <h2 class="card-panel__heading" id="card-heading">Your card</h2>
+        <fieldset class="toggle">
+          <legend class="visually-hidden">Card size</legend>
+          <label class="toggle__option">
+            <input type="radio" name="card-format" value="square" checked />
+            <span>Square</span>
+          </label>
+          <label class="toggle__option">
+            <input type="radio" name="card-format" value="story" />
+            <span>Story</span>
+          </label>
+        </fieldset>
+        <div class="card-panel__preview">
+          <canvas class="card-panel__canvas" id="card-canvas" width="1080" height="1080" role="img" aria-label="Birthday card preview"></canvas>
+        </div>
+        <div class="card-panel__actions">
+          <button class="button button--primary" id="download-card" type="button">Download PNG</button>
+          <button class="button button--ghost" id="share-card" type="button" hidden>Share</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        Images: <a href="https://science.nasa.gov/apod/" target="_blank" rel="noopener">NASA Astronomy Picture of the Day</a>.
+        Not affiliated with NASA.
+      </p>
+      <p><a href="https://github.com/Speshni0k/Cosmic-Birthday" target="_blank" rel="noopener">Source on GitHub</a></p>
+    </footer>
+  </body>
+</html>
