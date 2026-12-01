@@ -168,22 +168,20 @@ export async function fetchApod(date, { apiKey, fetchFn = globalThis.fetch, stor
     return entry;
   };
 
-  let nasaError = null;
-  try {
-    const raw = await getJson(buildNasaUrl(date, apiKey), fetchFn);
-    if (!isPlaceholder(raw)) return save(raw);
-  } catch (error) {
-    // The mirror would not know these dates either.
-    if (error.code === "invalid-date" || error.code === "not-published") throw error;
-    nasaError = error;
-  }
+  // Both requests start at once: while NASA keeps answering with its placeholder,
+  // waiting for it before asking the mirror would add a full round trip.
+  // shortcut: this asks the mirror on every lookup; once NASA's API is fixed, make the mirror call lazy again.
+  const settle = (promise) => promise.then((raw) => ({ raw }), (error) => ({ error }));
+  const nasaRequest = settle(getJson(buildNasaUrl(date, apiKey), fetchFn));
+  const mirrorRequest = settle(getJson(buildMirrorUrl(date), fetchFn));
 
-  let mirrorRaw;
-  try {
-    mirrorRaw = await getJson(buildMirrorUrl(date), fetchFn);
-  } catch (mirrorError) {
-    throw nasaError ?? mirrorError;
-  }
-  if (isPlaceholder(mirrorRaw)) throw new ApodError("unavailable");
-  return save(mirrorRaw);
+  const nasa = await nasaRequest;
+  if (nasa.raw && !isPlaceholder(nasa.raw)) return save(nasa.raw);
+  // The mirror would not have these dates either, so NASA's answer wins.
+  if (nasa.error?.code === "invalid-date" || nasa.error?.code === "not-published") throw nasa.error;
+
+  const mirror = await mirrorRequest;
+  if (mirror.error) throw nasa.error ?? mirror.error;
+  if (isPlaceholder(mirror.raw)) throw new ApodError("unavailable");
+  return save(mirror.raw);
 }
