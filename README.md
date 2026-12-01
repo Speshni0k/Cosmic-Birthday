@@ -26,6 +26,7 @@ The site uses NASA's Astronomy Picture of the Day (APOD) archive, which has a ne
 - NASA APOD API
 - Canvas API for the card
 - Web Share API
+- Inter and Space Grotesk fonts, self-hosted in `assets/fonts` (SIL Open Font License)
 - GitHub Pages for hosting, deployed by GitHub Actions
 - Vitest for unit tests (dev only, nothing from npm ships to the browser)
 

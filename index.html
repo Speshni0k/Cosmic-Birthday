@@ -24,17 +24,13 @@
     <meta name="twitter:description" content="See the NASA space photo from the day you were born and turn it into a card." />
     <meta name="twitter:image" content="https://speshni0k.github.io/Cosmic-Birthday/assets/og-image.png" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <!-- Data and images come from these hosts; connecting early shortens the wait for the result. -->
     <link rel="preconnect" href="https://api.nasa.gov" crossorigin />
     <link rel="preconnect" href="https://apod.ellanan.com" crossorigin />
     <link rel="preconnect" href="https://assets.science.nasa.gov" />
-    <!-- Kept render-blocking on purpose: loading it async made text reflow when the fonts arrived (CLS 0.18). -->
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
-    />
+    <!-- Fonts are self-hosted (no extra connections) and preloaded so they usually arrive before first paint. -->
+    <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="css/styles.css" />
     <!-- A shared ?date= link will show a result: reserve its space before first paint so the footer doesn't jump. -->
     <script>
