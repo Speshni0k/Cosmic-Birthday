@@ -51,7 +51,7 @@ npm test          # unit tests
 ### API key
 
 - `js/config.example.js` is committed and exports `NASA_API_KEY = "DEMO_KEY"`.
-- Copy it to `js/config.js` and put your own free key from [api.nasa.gov](https://api.nasa.gov) there. `js/config.js` is in `.gitignore`.
+- Copy it to `js/config.js` and put your own free key from [api.nasa.gov](https://api.nasa.gov) there. Never commit `js/config.js`: add it to your local `.git/info/exclude` (or a `.gitignore`).
 - Without `config.js` the app falls back to `DEMO_KEY`, which allows very few requests per hour.
 
 ## Deployment
