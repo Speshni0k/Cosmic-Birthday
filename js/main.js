@@ -46,7 +46,7 @@ let lookupId = 0;
 
 const today = () => toIsoDate();
 
-/** config.js is gitignored and may be missing locally; then we use the public DEMO_KEY. */
+/** config.js is never committed and may be missing locally; then we use the public DEMO_KEY. */
 async function loadApiKey() {
   try {
     const config = await import("./config.js");
