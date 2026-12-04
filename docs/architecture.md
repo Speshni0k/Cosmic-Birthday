@@ -33,7 +33,7 @@ docs/               these guides and screenshots
 
 ## Picking a date, step by step
 
-1. The visitor submits the form, presses **Or pick a random day**, or opens a link with `?date=YYYY-MM-DD`.
+1. The visitor picks a month, day and year and submits the form, presses **Or pick a random day**, or opens a link with `?date=YYYY-MM-DD`.
 2. `checkDate` cleans the date up:
    - a date before June 16, 1995 becomes the first APOD with a friendly note;
    - a future date becomes today;

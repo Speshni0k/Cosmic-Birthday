@@ -8,6 +8,8 @@
 const NASA_ENDPOINT = "https://api.nasa.gov/planetary/apod";
 const MIRROR_ENDPOINT = "https://apod.ellanan.com/api";
 const CACHE_PREFIX = "apod:v1:";
+// A hung request shows an error with "Try again" instead of an endless skeleton.
+const REQUEST_TIMEOUT_MS = 12000;
 
 // APOD moved from apod.nasa.gov to science.nasa.gov, and old image links now
 // redirect to an HTML page. The files live here, grouped by publication month.
@@ -131,7 +133,7 @@ export function writeCache(entry, storage) {
 async function getJson(url, fetchFn) {
   let response;
   try {
-    response = await fetchFn(url);
+    response = await fetchFn(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
   } catch {
     throw new ApodError("network");
   }
@@ -172,8 +174,16 @@ export async function fetchApod(date, { apiKey, fetchFn = globalThis.fetch, stor
   const nasaRequest = settle(getJson(buildNasaUrl(date, apiKey), fetchFn));
   const mirrorRequest = settle(getJson(buildMirrorUrl(date), fetchFn));
 
-  const nasa = await nasaRequest;
-  if (nasa.raw && !isPlaceholder(nasa.raw)) return save(nasa.raw);
+  // NASA often takes 5–30 s just to send its placeholder, so a real picture from the mirror is used at once.
+  const isReal = (result) => result.raw && !isPlaceholder(result.raw);
+  const first = await Promise.race([
+    nasaRequest.then((nasa) => ({ nasa })),
+    mirrorRequest.then((mirror) => (isReal(mirror) ? { mirror } : new Promise(() => {}))),
+  ]);
+  if (first.mirror) return save(first.mirror.raw);
+
+  const { nasa } = first;
+  if (isReal(nasa)) return save(nasa.raw);
   // The mirror would not have these dates either, so NASA's answer wins.
   if (nasa.error?.code === "invalid-date" || nasa.error?.code === "not-published") throw nasa.error;
 

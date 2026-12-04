@@ -16,7 +16,9 @@ import { startStars } from "./stars.js";
 const $ = (id) => document.getElementById(id);
 const els = {
   form: $("date-form"),
-  input: $("date-input"),
+  month: $("date-month"),
+  day: $("date-day"),
+  year: $("date-year"),
   submit: document.querySelector("#date-form [type=submit]"),
   random: $("random-button"),
   status: $("status"),
@@ -54,6 +56,44 @@ async function loadApiKey() {
   } catch {
     return "DEMO_KEY";
   }
+}
+
+// ---------- Date picker: Month / Day / Year lists, faster than paging a calendar back decades ----------
+
+const pad = (n) => String(n).padStart(2, "0");
+const dateSelects = () => [els.month, els.day, els.year];
+
+function fillDateSelects() {
+  const add = (select, items) => select.append(...items.map(([value, label]) => new Option(label, value)));
+  const monthName = new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" });
+  add(els.month, Array.from({ length: 12 }, (_, i) => [pad(i + 1), monthName.format(Date.UTC(2000, i, 1))]));
+  add(els.day, Array.from({ length: 31 }, (_, i) => [pad(i + 1), String(i + 1)]));
+  const firstYear = Number(FIRST_APOD_DATE.slice(0, 4));
+  const thisYear = Number(today().slice(0, 4));
+  add(els.year, Array.from({ length: thisYear - firstYear + 1 }, (_, i) => [String(thisYear - i), String(thisYear - i)]));
+}
+
+/** Hides days the chosen month doesn't have (Feb 30, Apr 31), so every pick is a real date. */
+function limitDays() {
+  const year = Number(els.year.value) || 2000; // a leap year keeps Feb 29 until a year is chosen
+  const days = els.month.value ? new Date(Date.UTC(year, Number(els.month.value), 0)).getUTCDate() : 31;
+  for (const option of els.day.options) option.hidden = option.disabled = Number(option.value) > days;
+  if (Number(els.day.value) > days) els.day.value = pad(days);
+}
+
+/** "YYYY-MM-DD", or "" while any list is still empty. */
+function readDate() {
+  const [month, day, year] = dateSelects().map((select) => select.value);
+  return month && day && year ? `${year}-${month}-${day}` : "";
+}
+
+function writeDate(date) {
+  [els.year.value, els.month.value, els.day.value] = date.split("-");
+  limitDays();
+}
+
+function focusDate() {
+  (dateSelects().find((select) => !select.value) ?? els.month).focus();
 }
 
 // ---------- Small DOM helpers ----------
@@ -257,10 +297,10 @@ function showDate(requested) {
   const { date, problem } = checkDate(requested, today());
   if (problem === "invalid") {
     showStatus("Please pick a valid date.", { error: true });
-    els.input.focus();
+    focusDate();
     return;
   }
-  els.input.value = date;
+  writeDate(date);
   updateUrl(date);
   const notices = {
     "too-early": "The universe was still loading. APOD started on June 16, 1995, so here is the very first picture.",
@@ -341,13 +381,16 @@ async function shareCard() {
 
 els.form.addEventListener("submit", (event) => {
   event.preventDefault();
-  if (!els.input.value) {
-    showStatus("Please choose a date first.", { error: true });
-    els.input.focus();
+  const date = readDate();
+  if (!date) {
+    showStatus("Please choose a month, day and year first.", { error: true });
+    focusDate();
     return;
   }
-  showDate(els.input.value);
+  showDate(date);
 });
+els.month.addEventListener("change", limitDays);
+els.year.addEventListener("change", limitDays);
 els.random.addEventListener("click", showRandomDay);
 els.createCard.addEventListener("click", openCardPanel);
 els.cardPanel.addEventListener("change", renderCard);
@@ -355,7 +398,7 @@ els.download.addEventListener("click", downloadCard);
 els.share.addEventListener("click", shareCard);
 
 startStars(document.querySelector(".sky"));
-els.input.max = today();
+fillDateSelects();
 apiKey = await loadApiKey();
 
 const dateParam = new URLSearchParams(window.location.search).get("date");
