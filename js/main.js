@@ -39,7 +39,8 @@ const els = {
   share: $("share-card"),
 };
 
-let apiKey = "DEMO_KEY";
+// A promise, so a lookup started before config.js arrives still waits for the real key.
+const apiKey = loadApiKey();
 let currentEntry = null;
 let cardImage = { date: null, image: null };
 let cardFile = null;
@@ -279,7 +280,7 @@ async function loadDate(date, notice = null) {
   setBusy(true);
 
   try {
-    const entry = await fetchApod(date, { apiKey });
+    const entry = await fetchApod(date, { apiKey: await apiKey });
     if (id !== lookupId) return;
     renderEntry(entry);
     if (notice) showStatus(notice);
@@ -399,7 +400,6 @@ els.share.addEventListener("click", shareCard);
 
 startStars(document.querySelector(".sky"));
 fillDateSelects();
-apiKey = await loadApiKey();
 
 const dateParam = new URLSearchParams(window.location.search).get("date");
 if (dateParam) showDate(dateParam);
