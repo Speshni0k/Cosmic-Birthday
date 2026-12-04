@@ -53,11 +53,15 @@
       <p class="hero__lead">Every day since June 16, 1995, NASA has published one picture of the universe. Find the one from your birthday.</p>
 
       <form class="date-form" id="date-form" novalidate>
-        <label class="date-form__label" for="date-input">Your date</label>
-        <div class="date-form__row">
-          <input class="date-form__input" id="date-input" name="date" type="date" min="1995-06-16" required />
-          <button class="button button--primary" type="submit">Show my cosmic birthday</button>
-        </div>
+        <fieldset class="date-form__fields">
+          <legend class="date-form__label">Your date</legend>
+          <div class="date-form__row">
+            <select class="date-form__input" id="date-month" aria-label="Month" required><option value="">Month</option></select>
+            <select class="date-form__input" id="date-day" aria-label="Day" required><option value="">Day</option></select>
+            <select class="date-form__input" id="date-year" aria-label="Year" required><option value="">Year</option></select>
+          </div>
+        </fieldset>
+        <button class="button button--primary date-form__submit" type="submit">Show my cosmic birthday</button>
         <button class="button button--ghost date-form__random" id="random-button" type="button">Or pick a random day</button>
       </form>
     </header>

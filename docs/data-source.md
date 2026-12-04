@@ -11,14 +11,14 @@ Everything comes from NASA's [Astronomy Picture of the Day](https://science.nasa
 
 Since October 2026 the NASA API has a known bug: for most dates it returns a "NASA Science" logo instead of the real picture, because APOD moved from `apod.nasa.gov` to `science.nasa.gov`. `isPlaceholder` spots these answers.
 
-`fetchApod` sends **both requests at once**:
+`fetchApod` sends **both requests at once** and uses the first real picture that arrives:
 
-1. If NASA returns a real picture, it wins.
-2. If NASA says the date doesn't exist (HTTP 400 or 404), that answer wins: the mirror wouldn't have it either.
-3. Otherwise the mirror's answer is used.
-4. If the mirror also returns a placeholder, the visitor gets the `unavailable` message with a link to the day on NASA's site.
+1. If the mirror returns a real picture, it's used right away. The NASA API currently needs 5–30 seconds just to answer with its placeholder or a 503 error, while the mirror answers in about 0.3 seconds.
+2. If NASA answers first with a real picture, that one is used.
+3. If NASA says the date doesn't exist (HTTP 400 or 404), that answer wins: the mirror wouldn't have it either.
+4. If neither has a real picture, the visitor gets the `unavailable` message with a link to the day on NASA's site.
 
-Asking both at once saves a full round trip while NASA keeps sending placeholders. Once NASA fixes its API, the mirror request can be made lazy again (there's a `shortcut:` note in `api.js`).
+Each request gives up after 12 seconds, so a hung server ends in an error with **Try again** instead of an endless loading skeleton. Once NASA fixes its API, the mirror request can be made lazy again (there's a `shortcut:` note in `api.js`).
 
 ## Image links
 

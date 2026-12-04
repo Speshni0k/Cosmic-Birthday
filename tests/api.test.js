@@ -240,6 +240,14 @@ describe("fetchApod", () => {
     expect((await pending).title).toBe("A Beautiful Trifid");
   });
 
+  it("uses a real mirror answer without waiting for a slow NASA", async () => {
+    const fetchFn = vi
+      .fn()
+      .mockReturnValueOnce(new Promise(() => {}))
+      .mockResolvedValueOnce(jsonResponse(OLD_STYLE_IMAGE));
+    expect((await fetchApod("2024-07-04", options(fetchFn))).title).toBe("A Beautiful Trifid");
+  });
+
   it("maps a 404 to not-published", async () => {
     const fetchFn = vi.fn().mockResolvedValue(jsonResponse({}, 404));
     await expect(fetchApod("2026-12-01", options(fetchFn))).rejects.toMatchObject({ code: "not-published" });
