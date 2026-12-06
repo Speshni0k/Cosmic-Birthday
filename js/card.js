@@ -9,8 +9,9 @@ const CARD_SIZES = {
 };
 
 const COLORS = { bg: "#0B1026", text: "#F4F1E8", muted: "rgba(244, 241, 232, 0.72)", accent: "#F2C14E" };
-const DISPLAY_FONT = '"Space Grotesk", system-ui, sans-serif';
-const BODY_FONT = '"Inter", system-ui, sans-serif';
+const DISPLAY_FONT = '"Mona Sans", system-ui, sans-serif';
+const BODY_FONT = DISPLAY_FONT;
+const MONO_FONT = '"Geist Mono", ui-monospace, monospace';
 const PADDING = 80;
 
 /**
@@ -34,7 +35,7 @@ export async function loadCardImage(sources) {
 /** Makes sure the web fonts are ready, otherwise the first card would use a fallback font. */
 export async function loadCardFonts() {
   // Each family is one variable font file, so loading one weight loads them all.
-  await Promise.allSettled([document.fonts.load(`600 80px ${DISPLAY_FONT}`), document.fonts.load(`400 28px ${BODY_FONT}`)]);
+  await Promise.allSettled([document.fonts.load(`600 80px ${DISPLAY_FONT}`), document.fonts.load(`500 26px ${MONO_FONT}`)]);
 }
 
 /** Draws the image scaled to cover the whole area, cropping the overflow (like CSS object-fit: cover). */
@@ -117,8 +118,8 @@ export function drawCard(canvas, { entry, image, format = "square" }) {
   ctx.textAlign = "left";
 
   ctx.fillStyle = COLORS.accent;
-  ctx.font = `600 30px ${BODY_FONT}`;
-  ctx.letterSpacing = "6px"; // browsers without letterSpacing just ignore it
+  ctx.font = `500 26px ${MONO_FONT}`;
+  ctx.letterSpacing = "5px"; // browsers without letterSpacing just ignore it
   ctx.fillText("MY COSMIC BIRTHDAY", PADDING, eyebrowY);
   ctx.letterSpacing = "0px";
 
@@ -136,8 +137,14 @@ export function drawCard(canvas, { entry, image, format = "square" }) {
   ctx.font = creditFont;
   creditLines.forEach((line, i) => ctx.fillText(line, PADDING, creditTop + 28 + i * 38));
 
-  ctx.font = `500 24px ${BODY_FONT}`;
-  ctx.fillText("✦ cosmic-birthday", PADDING, footerY);
+  // The site's ring mark, then its name.
+  ctx.strokeStyle = COLORS.accent;
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(PADDING + 10, footerY - 8, 8, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.font = `500 24px ${MONO_FONT}`;
+  ctx.fillText("cosmic-birthday", PADDING + 32, footerY);
 }
 
 export function canvasToBlob(canvas) {

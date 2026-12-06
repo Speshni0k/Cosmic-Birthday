@@ -16,7 +16,7 @@ js/
   stars.js          animated starry background
   config.example.js template for the local API key file
 assets/
-  fonts/            self-hosted Inter and Space Grotesk (woff2, Latin subset)
+  fonts/            self-hosted Mona Sans and Geist Mono (woff2, Latin subset)
   favicon.svg, og-image.png
 tests/              Vitest unit tests for dates, text and api
 docs/               these guides and screenshots

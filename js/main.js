@@ -99,7 +99,7 @@ function focusDate() {
 
 // ---------- Small DOM helpers ----------
 
-function button(label, onClick, variant = "ghost") {
+function button(label, onClick, variant = "outline") {
   const el = document.createElement("button");
   el.type = "button";
   el.className = `button button--${variant}`;
@@ -114,6 +114,7 @@ function link(label, href) {
   el.target = "_blank";
   el.rel = "noopener";
   el.textContent = label;
+  if (label) el.className = "link"; // text links get the site's underline; image wrappers stay bare
   return el;
 }
 
@@ -208,7 +209,7 @@ function renderMedia(entry) {
     wrapper.setAttribute("aria-label", `Watch the video on APOD: ${entry.title}`);
     const badge = document.createElement("span");
     badge.className = "result__play";
-    badge.textContent = "▶ Watch on APOD";
+    badge.textContent = "Watch on APOD"; // the play triangle is drawn in CSS
     wrapper.append(imageWithFallback([entry.thumbnailUrl], `Video preview: ${entry.title}`, broken), badge);
     els.media.replaceChildren(wrapper);
   } else if (entry.mediaType === "video") {
@@ -302,6 +303,8 @@ function showDate(requested) {
     return;
   }
   writeDate(date);
+  // Compact hero once a day is shown, so the result sits higher on the screen.
+  document.documentElement.classList.add("has-date");
   updateUrl(date);
   const notices = {
     "too-early": "The universe was still loading. APOD started on June 16, 1995, so here is the very first picture.",

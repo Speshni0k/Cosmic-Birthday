@@ -1,18 +1,23 @@
-// Full-page twinkling starfield with an occasional shooting star.
+// Full-page starfield that drifts slowly sideways, like the sky turning overhead.
+// Three depth layers move at different speeds; nothing blinks at random.
 // Cheap on purpose: one canvas, a few hundred small dots, capped pixel ratio,
 // and no drawing at all while the tab is hidden.
 
 const MAX_PIXEL_RATIO = 2;
 const AREA_PER_STAR = 6000; // CSS px² per star
 const MAX_STARS = 320;
+const LAYERS = [
+  { share: 0.6, radius: 0.5, alpha: 0.45, speed: 2 }, // far: px per second
+  { share: 0.3, radius: 0.85, alpha: 0.7, speed: 4 },
+  { share: 0.1, radius: 1.25, alpha: 0.95, speed: 7 }, // near
+];
 
 export function startStars(canvas) {
   const ctx = canvas.getContext("2d");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let stars = [];
-  let shooting = null;
-  let nextShootingAt = performance.now() + 4000;
   let frameId = null;
+  let lastTime = null;
   let width = 0;
   let height = 0;
 
@@ -25,61 +30,43 @@ export function startStars(canvas) {
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 
     const count = Math.min(MAX_STARS, Math.round((width * height) / AREA_PER_STAR));
-    stars = Array.from({ length: count }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      radius: Math.random() * 1.2 + 0.3,
-      phase: Math.random() * Math.PI * 2,
-      speed: 0.0004 + Math.random() * 0.0012,
-      gold: Math.random() < 0.06,
-    }));
+    stars = LAYERS.flatMap((layer) =>
+      Array.from({ length: Math.round(count * layer.share) }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        layer,
+        gold: Math.random() < 0.06,
+      })),
+    );
   }
 
-  function drawStars(time) {
+  function draw() {
     ctx.clearRect(0, 0, width, height);
-    for (const star of stars) {
-      // Twinkle: brightness follows a slow sine wave with a per-star phase.
-      ctx.globalAlpha = reducedMotion ? 0.7 : 0.45 + 0.55 * Math.abs(Math.sin(star.phase + time * star.speed));
-      ctx.fillStyle = star.gold ? "#F2C14E" : "#F4F1E8";
-      ctx.fillRect(star.x, star.y, star.radius * 2, star.radius * 2);
+    for (const { x, y, layer, gold } of stars) {
+      ctx.globalAlpha = layer.alpha;
+      ctx.fillStyle = gold ? "#F2C14E" : "#F4F1E8";
+      ctx.fillRect(x, y, layer.radius * 2, layer.radius * 2);
     }
     ctx.globalAlpha = 1;
   }
 
-  function drawShootingStar(time) {
-    if (!shooting && time > nextShootingAt) {
-      shooting = { x: Math.random() * width * 0.7, y: Math.random() * height * 0.4, start: time };
-    }
-    if (!shooting) return;
-
-    const progress = (time - shooting.start) / 900;
-    if (progress >= 1) {
-      shooting = null;
-      nextShootingAt = time + 6000 + Math.random() * 9000;
-      return;
-    }
-    const headX = shooting.x + progress * 320;
-    const headY = shooting.y + progress * 140;
-    const tail = ctx.createLinearGradient(headX - 120, headY - 52, headX, headY);
-    tail.addColorStop(0, "rgba(244, 241, 232, 0)");
-    tail.addColorStop(1, `rgba(244, 241, 232, ${0.9 * (1 - progress)})`);
-    ctx.strokeStyle = tail;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(headX - 120, headY - 52);
-    ctx.lineTo(headX, headY);
-    ctx.stroke();
-  }
-
   function frame(time) {
-    drawStars(time);
-    drawShootingStar(time);
+    const seconds = lastTime === null ? 0 : Math.min((time - lastTime) / 1000, 0.1);
+    lastTime = time;
+    for (const star of stars) {
+      star.x -= star.layer.speed * seconds;
+      if (star.x < -2) star.x += width + 4;
+    }
+    draw();
     frameId = requestAnimationFrame(frame);
   }
 
   function start() {
-    if (reducedMotion) drawStars(0);
-    else if (frameId === null) frameId = requestAnimationFrame(frame);
+    if (reducedMotion) draw();
+    else if (frameId === null) {
+      lastTime = null;
+      frameId = requestAnimationFrame(frame);
+    }
   }
 
   function stop() {
@@ -96,7 +83,7 @@ export function startStars(canvas) {
     requestAnimationFrame(() => {
       resizePending = false;
       resize();
-      if (reducedMotion) drawStars(0);
+      if (reducedMotion) draw();
     });
   });
 

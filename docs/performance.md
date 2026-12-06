@@ -14,7 +14,7 @@ A date page has to wait for the API answer before it even knows which photo to l
 ## Loading
 
 - **No build, no framework.** The JavaScript is a handful of small ES modules, preloaded with `<link rel="modulepreload">`, so the browser fetches them in parallel instead of one import at a time.
-- **Self-hosted fonts.** Inter and Space Grotesk are single variable woff2 files cut to the Latin alphabet, preloaded in `<head>`. No request to Google Fonts and no late font swap.
+- **Self-hosted fonts.** Mona Sans (weights 400–600) and Geist Mono are single variable woff2 files cut to the Latin alphabet, preloaded in `<head>`. No request to Google Fonts and no late font swap.
 - **Preconnect** to `api.nasa.gov`, `apod.ellanan.com` and `assets.science.nasa.gov`, so the connections are ready before the first lookup.
 - **Responsive images.** NASA's resizer gives 800, 1200 and 1600 px copies, and `srcset` lets a phone pick the small one. The result photo has `fetchpriority="high"`.
 - **Parallel requests** to NASA and the mirror, and the first real picture wins, so a slow NASA API doesn't hold the page (see [Data source](data-source.md)). Plus a `localStorage` cache for repeat visits.
@@ -36,4 +36,4 @@ One canvas, at most 320 dots, pixel ratio capped at 2. Drawing stops while the t
 - Status and error messages are in an `aria-live` region, and the result is marked `aria-busy` while loading.
 - When the card panel opens, focus moves to its heading. The card canvas has an `aria-label` with the date and title.
 - Colors meet WCAG AA. Links on the dark panel use a lighter violet, because the brand violet is too dark there.
-- **`prefers-reduced-motion`** turns off the twinkling, shooting stars, entrance animations, the card fade and the skeleton shimmer.
+- **`prefers-reduced-motion`** freezes the drifting stars and turns off the entrance animations, the card fade and the skeleton shimmer.

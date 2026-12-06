@@ -29,12 +29,16 @@
     <link rel="preconnect" href="https://apod.ellanan.com" crossorigin />
     <link rel="preconnect" href="https://assets.science.nasa.gov" />
     <!-- Fonts are self-hosted (no extra connections) and preloaded so they usually arrive before first paint. -->
-    <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="css/styles.css" />
-    <!-- A shared ?date= link will show a result: reserve its space before first paint so the footer doesn't jump. -->
+    <!-- A shared ?date= link shows a result: switch to the compact hero and reserve the result's space before first paint. -->
     <script>
       if (new URLSearchParams(location.search).has("date")) document.documentElement.classList.add("has-date");
+    </script>
+    <!-- The hero's words wait for the entrance only while this class is on; without script the hero simply stands. -->
+    <script>
+      document.documentElement.classList.add("m-enter");
     </script>
     <script type="module" src="js/main.js"></script>
     <!-- Fetch the whole module graph at once instead of discovering it import by import. -->
@@ -45,28 +49,69 @@
     <link rel="modulepreload" href="js/stars.js" />
   </head>
   <body>
-    <canvas class="sky" aria-hidden="true"></canvas>
-
-    <header class="hero">
-      <p class="hero__eyebrow">NASA Astronomy Picture of the Day</p>
-      <h1 class="hero__title">Cosmic Birthday</h1>
-      <p class="hero__lead">Every day since June 16, 1995, NASA has published one picture of the universe. Find the one from your birthday.</p>
-
-      <form class="date-form" id="date-form" novalidate>
-        <fieldset class="date-form__fields">
-          <legend class="date-form__label">Your date</legend>
-          <div class="date-form__row">
-            <select class="date-form__input" id="date-month" aria-label="Month" required><option value="">Month</option></select>
-            <select class="date-form__input" id="date-day" aria-label="Day" required><option value="">Day</option></select>
-            <select class="date-form__input" id="date-year" aria-label="Year" required><option value="">Year</option></select>
-          </div>
-        </fieldset>
-        <button class="button button--primary date-form__submit" type="submit">Show my cosmic birthday</button>
-        <button class="button button--ghost date-form__random" id="random-button" type="button">Or pick a random day</button>
-      </form>
+    <header class="nav">
+      <div class="nav__bar wrap">
+        <a class="skip" href="#date-form">Skip to the date picker</a>
+        <a class="brand" href="./"><span class="mark" aria-hidden="true"></span>Cosmic Birthday</a>
+        <a class="nav__link link" href="https://github.com/Speshni0k/Cosmic-Birthday" target="_blank" rel="noopener">Source</a>
+      </div>
     </header>
 
-    <main class="content">
+    <main id="main">
+    <section class="hero" data-enter aria-labelledby="hero-title">
+      <canvas class="sky" aria-hidden="true"></canvas>
+      <div class="hero__inner wrap">
+      <div class="hero__copy">
+        <h1 class="hero__title" id="hero-title">
+          <span class="w" style="--i: 0"><span>The</span></span> <span class="w" style="--i: 1"><span>space</span></span>
+          <span class="w" style="--i: 2"><span>photo</span></span> <span class="w" style="--i: 3"><span>NASA</span></span>
+          <span class="w" style="--i: 4"><span>published</span></span> <span class="w" style="--i: 5"><span>on</span></span>
+          <span class="w" style="--i: 6"><span>your</span></span> <span class="w" style="--i: 7"><span>birthday</span></span>
+        </h1>
+        <p class="hero__lead enter" style="--i: 0">
+          One picture of the universe every day since June 16, 1995. Pick a date, read the story behind its photo, and keep it as a card.
+        </p>
+
+        <form class="date-form enter" style="--i: 1" id="date-form" novalidate>
+          <fieldset class="date-form__fields">
+            <legend class="visually-hidden">Your date</legend>
+            <div class="date-form__row">
+              <label class="date-form__field">
+                <span class="date-form__label">Month</span>
+                <select class="date-form__input" id="date-month" required><option value="">Pick</option></select>
+              </label>
+              <label class="date-form__field">
+                <span class="date-form__label">Day</span>
+                <select class="date-form__input" id="date-day" required><option value="">Pick</option></select>
+              </label>
+              <label class="date-form__field">
+                <span class="date-form__label">Year</span>
+                <select class="date-form__input" id="date-year" required><option value="">Pick</option></select>
+              </label>
+            </div>
+          </fieldset>
+          <div class="date-form__actions">
+            <button class="button button--primary" type="submit">Show my cosmic birthday</button>
+            <button class="button button--quiet" id="random-button" type="button">Pick a random day</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- A real card the site made, for July 4, 2024; it opens that day. -->
+      <a class="hero__card" href="?date=2024-07-04" aria-label="Open the example: July 4, 2024, A Beautiful Trifid">
+        <img
+          src="assets/example-card.webp"
+          width="540"
+          height="960"
+          alt="Story card for July 4, 2024: the Trifid Nebula with its title, date and the start of its explanation"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </a>
+      </div>
+    </section>
+
+    <section class="content wrap" aria-label="Your day">
       <div class="status" id="status" aria-live="polite"></div>
 
       <article class="result" id="result" hidden aria-labelledby="result-title">
@@ -79,40 +124,53 @@
           <p class="result__fact" id="result-fact"></p>
           <div class="result__actions">
             <button class="button button--primary" id="create-card" type="button">Create card</button>
-            <a class="result__source" id="result-source" target="_blank" rel="noopener">View on APOD</a>
+            <a class="link link--arrow" id="result-source" target="_blank" rel="noopener"
+              >View on APOD<svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg
+            ></a>
           </div>
         </div>
       </article>
 
-      <section class="card-panel" id="card-panel" hidden aria-labelledby="card-heading">
-        <h2 class="card-panel__heading" id="card-heading" tabindex="-1">Your card</h2>
-        <fieldset class="toggle">
-          <legend class="visually-hidden">Card size</legend>
-          <label class="toggle__option">
-            <input type="radio" name="card-format" value="square" checked />
-            <span>Square</span>
-          </label>
-          <label class="toggle__option">
-            <input type="radio" name="card-format" value="story" />
-            <span>Story</span>
-          </label>
-        </fieldset>
-        <div class="card-panel__preview">
-          <canvas class="card-panel__canvas" id="card-canvas" width="1080" height="1080" role="img" aria-label="Birthday card preview"></canvas>
+      <section class="studio" id="card-panel" hidden aria-labelledby="card-heading">
+        <div class="studio__preview">
+          <canvas class="studio__canvas" id="card-canvas" width="1080" height="1080" role="img" aria-label="Birthday card preview"></canvas>
         </div>
-        <div class="card-panel__actions">
-          <button class="button button--primary" id="download-card" type="button">Download PNG</button>
-          <button class="button button--ghost" id="share-card" type="button" hidden>Share</button>
+        <div class="studio__controls">
+          <h2 class="studio__heading" id="card-heading" tabindex="-1">Your card</h2>
+          <p class="studio__note">Square fits a post. Story fills a phone screen and adds the start of the explanation.</p>
+          <fieldset class="toggle">
+            <legend class="visually-hidden">Card size</legend>
+            <div class="toggle__track">
+              <label class="toggle__option">
+                <input type="radio" name="card-format" value="square" checked />
+                <span>Square</span>
+              </label>
+              <label class="toggle__option">
+                <input type="radio" name="card-format" value="story" />
+                <span>Story</span>
+              </label>
+            </div>
+          </fieldset>
+          <div class="studio__actions">
+            <button class="button button--primary" id="download-card" type="button">Download PNG</button>
+            <button class="button button--outline" id="share-card" type="button" hidden>Share</button>
+          </div>
         </div>
       </section>
+    </section>
     </main>
 
-    <footer class="footer">
-      <p>
-        Images: <a href="https://science.nasa.gov/apod/" target="_blank" rel="noopener">NASA Astronomy Picture of the Day</a>.
-        Not affiliated with NASA.
-      </p>
-      <p><a href="https://github.com/Speshni0k/Cosmic-Birthday" target="_blank" rel="noopener">Source on GitHub</a></p>
+    <footer class="footer closing">
+      <div class="wrap">
+      <div class="footer__inner">
+        <p class="footer__credits">
+          Images and text: <a class="link" href="https://science.nasa.gov/apod/" target="_blank" rel="noopener">NASA Astronomy Picture of the Day</a>.
+          Each image keeps its own copyright. Not affiliated with NASA.
+        </p>
+        <a class="link footer__source" href="https://github.com/Speshni0k/Cosmic-Birthday" target="_blank" rel="noopener">Source on GitHub</a>
+      </div>
+      <p class="footer__word" aria-hidden="true">Cosmic Birthday</p>
+      </div>
     </footer>
   </body>
 </html>

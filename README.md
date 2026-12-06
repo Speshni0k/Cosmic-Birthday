@@ -39,12 +39,12 @@ More to try:
 - **Accessible:**
   - works with a keyboard and a screen reader;
   - colors meet WCAG AA;
-  - the twinkling stars and all animations switch off with "reduce motion".
+  - the drifting stars and all animations stop with "reduce motion".
 - **Private.** No trackers, analytics, cookies or ads. Fonts are self-hosted, and lookups are cached in your own browser.
 
 ## Built with
 
-HTML, CSS and JavaScript ES modules. NASA APOD API, Canvas API for the card, Web Share API, Inter and Space Grotesk fonts. Hosted on GitHub Pages, deployed by GitHub Actions. Unit tests with Vitest.
+HTML, CSS and JavaScript ES modules. NASA APOD API, Canvas API for the card, Web Share API, Mona Sans and Geist Mono fonts. Hosted on GitHub Pages, deployed by GitHub Actions. Unit tests with Vitest.
 
 ## Run it yourself
 
